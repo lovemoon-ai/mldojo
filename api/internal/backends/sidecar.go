@@ -80,6 +80,12 @@ func (a *SidecarBackend) Resources(ctx context.Context) ([]queue_sidecar.QueueRe
 	return qs, warnings, err
 }
 
+// ResourceJobs lists one scheduler queue's running or queued jobs with the
+// plugin's default identity.
+func (a *SidecarBackend) ResourceJobs(ctx context.Context, cluster, queue, phase string) ([]queue_sidecar.QueueJob, error) {
+	return a.client.ResourceJobs(ctx, "", cluster, queue, phase)
+}
+
 func (a *SidecarBackend) queue(ctx context.Context, id string) (*v1.Queue, error) {
 	q, err := a.rt.Store.GetQueue(ctx, id)
 	if models.IsNotFound(err) {

@@ -3,12 +3,13 @@
 import * as React from "react";
 import { useApi } from "@/lib/hooks";
 import { useT } from "@/lib/i18n";
-import type { QueueResource, QueueResources } from "@/lib/types";
-import { cn, formatDuration } from "@/lib/utils";
-import { ErrorBox, Section } from "@/components/common";
+import type { QueueJob, QueueResource, QueueResources } from "@/lib/types";
+import { cn, formatDuration, formatTime } from "@/lib/utils";
+import { Empty, ErrorBox, Loading, Mono, Section } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 function UsageBar({ q }: { q: QueueResource }) {
@@ -32,10 +33,72 @@ function UsageBar({ q }: { q: QueueResource }) {
   );
 }
 
+type Phase = "running" | "queued";
+
+/** The running or queued jobs of one queue, fetched when opened. */
+function ResourceJobsDialog({ q, phase, onClose }: { q: QueueResource; phase: Phase; onClose: () => void }) {
+  const { t } = useT();
+  const qs = new URLSearchParams({ plugin: q.plugin, cluster: q.cluster, queue: q.name, phase });
+  const { data, error, loading, reload } = useApi<{ jobs: QueueJob[] }>(`/queues/resources/jobs?${qs}`);
+  const jobs = data?.jobs ?? [];
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()} className="max-w-4xl">
+      <DialogHeader>
+        <DialogTitle>
+          {phase === "running" ? t("Running jobs") : t("Queued jobs")} · <Mono>{q.name}</Mono>
+        </DialogTitle>
+      </DialogHeader>
+      <ErrorBox error={error} onRetry={reload} />
+      {loading && !data ? (
+        <Loading />
+      ) : jobs.length === 0 ? (
+        !error && <Empty>{t("No jobs")}</Empty>
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              {phase === "queued" && <TableHead className="text-right">#</TableHead>}
+              <TableHead>{t("Name")}</TableHead>
+              <TableHead>{t("User")}</TableHead>
+              <TableHead>{t("Resources")}</TableHead>
+              <TableHead>{phase === "running" ? t("Started") : t("Created")}</TableHead>
+              {phase === "queued" && <TableHead className="text-right">{t("Waiting")}</TableHead>}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {jobs.map((j) => (
+              <TableRow key={j.id}>
+                {phase === "queued" && <TableCell className="text-right tabular-nums">{j.rank ?? ""}</TableCell>}
+                <TableCell className="max-w-xs">
+                  {j.url ? (
+                    <a href={j.url} target="_blank" rel="noreferrer" className="block truncate font-mono text-xs hover:underline">
+                      {j.name}
+                    </a>
+                  ) : (
+                    <div className="truncate font-mono text-xs">{j.name}</div>
+                  )}
+                  {j.priority && <div className="text-xs text-muted-foreground">{j.priority}</div>}
+                </TableCell>
+                <TableCell className="text-xs">{j.user}</TableCell>
+                <TableCell className="text-xs">{j.resource?.replaceAll("_", " ") ?? "—"}</TableCell>
+                <TableCell className="whitespace-nowrap text-xs">{formatTime(phase === "running" ? j.started_at : j.created_at)}</TableCell>
+                {phase === "queued" && (
+                  <TableCell className="whitespace-nowrap text-right text-xs">{j.queued_sec ? formatDuration(j.queued_sec * 1000) : "—"}</TableCell>
+                )}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </Dialog>
+  );
+}
+
 /** Live capacity of the scheduler queues behind the queue plugins (GET /queues/resources). */
 export function QueueResourcesCard() {
   const { data, error, reload } = useApi<QueueResources>("/queues/resources", { interval: 30000 });
   const [showAll, setShowAll] = React.useState(false);
+  const [open, setOpen] = React.useState<{ q: QueueResource; phase: Phase } | null>(null);
   const { t } = useT();
   const all = data?.queues ?? [];
   const errors = Object.entries(data?.errors ?? {});
@@ -96,7 +159,18 @@ export function QueueResourcesCard() {
                     {q.free}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
-                    {q.running_jobs} / <span className={cn(q.queued_jobs > 0 && "text-amber-700 dark:text-amber-400")}>{q.queued_jobs}</span>
+                    <button type="button" disabled={!q.usable} className="enabled:cursor-pointer enabled:hover:underline" onClick={() => setOpen({ q, phase: "running" })}>
+                      {q.running_jobs}
+                    </button>
+                    {" / "}
+                    <button
+                      type="button"
+                      disabled={!q.usable}
+                      className={cn("enabled:cursor-pointer enabled:hover:underline", q.queued_jobs > 0 && "text-amber-700 dark:text-amber-400")}
+                      onClick={() => setOpen({ q, phase: "queued" })}
+                    >
+                      {q.queued_jobs}
+                    </button>
                     {q.queued_jobs > 0 && q.queued_wait_sec > 0 && (
                       <div className="text-xs text-muted-foreground">{t("oldest waiting {d}", { d: formatDuration(q.queued_wait_sec * 1000) })}</div>
                     )}
@@ -110,6 +184,7 @@ export function QueueResourcesCard() {
           </Table>
         </Card>
       )}
+      {open && <ResourceJobsDialog key={`${open.q.plugin}/${open.q.name}/${open.phase}`} q={open.q} phase={open.phase} onClose={() => setOpen(null)} />}
     </Section>
   );
 }

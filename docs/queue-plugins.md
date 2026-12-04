@@ -145,6 +145,10 @@ usable, utilization}`: `total/used/free` count `unit`, `free` is what the queue 
 is how long the oldest queued job has waited, `usable` is whether this identity may submit there, and
 `utilization` is 0..1 or `null`. Cache the answer briefly (e.g. 20 s).
 
+Optional: `GET /resources/jobs?cluster=&queue=&phase=running|queued` lists that queue's jobs (anyone's) as
+`{jobs: [{id, name, user, phase, resource?, priority?, created_at?, started_at?, queued_sec?, rank?, url?}]}`;
+the web Queues page shows it when a running/queued count is clicked.
+
 ### Logs
 
 `GET /jobs/{id}/log` returns the **whole** log so far (return `""` before the job starts). The API diffs

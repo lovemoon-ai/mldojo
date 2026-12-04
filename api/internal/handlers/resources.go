@@ -965,6 +965,30 @@ func (s *Server) queueResources(w http.ResponseWriter, r *http.Request) error {
 	return ok(w, out)
 }
 
+// queueResourceJobs lists the running or queued jobs behind one row of
+// queueResources (?plugin=&cluster=&queue=&phase=running|queued).
+func (s *Server) queueResourceJobs(w http.ResponseWriter, r *http.Request) error {
+	q := r.URL.Query()
+	be := s.Queues[q.Get("plugin")]
+	if be == nil {
+		return models.NotFound("queue plugin %q", q.Get("plugin"))
+	}
+	phase := q.Get("phase")
+	if phase != "running" && phase != "queued" {
+		return backends.Userf("phase must be running or queued")
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+	defer cancel()
+	jobs, err := be.ResourceJobs(ctx, q.Get("cluster"), q.Get("queue"), phase)
+	if err != nil {
+		return err
+	}
+	if jobs == nil {
+		jobs = []queue_sidecar.QueueJob{}
+	}
+	return ok(w, map[string]any{"jobs": jobs})
+}
+
 func (s *Server) addQueue(w http.ResponseWriter, r *http.Request) error {
 	var q v1.Queue
 	if err := readJSON(r, &q); err != nil {

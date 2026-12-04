@@ -160,6 +160,7 @@ func (s *Server) Routes() http.Handler {
 
 	api("GET /api/v1/queues", s.listQueues)
 	api("GET /api/v1/queues/resources", s.queueResources)
+	api("GET /api/v1/queues/resources/jobs", s.queueResourceJobs)
 	adminAPI("POST /api/v1/queues", s.addQueue)
 	api("GET /api/v1/queues/{id...}", s.getQueue)
 	adminAPI("DELETE /api/v1/queues/{id...}", s.deleteQueue)
