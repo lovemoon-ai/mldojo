@@ -277,6 +277,21 @@ export interface QueueResource {
   utilization: number | null;
 }
 
+/** One job in a scheduler queue, anyone's (GET /queues/resources/jobs). */
+export interface QueueJob {
+  id: string;
+  name: string;
+  user: string;
+  phase: string;
+  resource?: string;
+  priority?: string;
+  created_at?: string;
+  started_at?: string;
+  queued_sec?: number;
+  rank?: number;
+  url?: string;
+}
+
 export interface QueueResources {
   queues: QueueResource[];
   errors?: Record<string, string>;

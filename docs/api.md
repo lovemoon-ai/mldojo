@@ -106,6 +106,7 @@ Non-2xx responses return `{"error": "...", "code": "..."}`.
 | GET | `/queues` | | `[Queue]` |
 | POST | `/queues` | `Queue` (id, backend, client, defaults, ...) | `Queue` |
 | GET | `/queues/resources` | | `{queues: [QueueResource + plugin, queue_id?], errors?, warnings?}` live capacity from plugins ([queue-plugins.md](queue-plugins.md#resources)) |
+| GET | `/queues/resources/jobs` | `plugin, cluster, queue, phase=running\|queued` | `{jobs: [QueueJob]}` one queue's jobs, from the plugin |
 | GET | `/queues/{id...}` | | `Queue` (ids contain `/`, e.g. `mock/default`; see [queue-plugins.md](queue-plugins.md)) |
 | DELETE | `/queues/{id...}` | | `{ok}` |
 | GET | `/datasets` | | `[Dataset]` |

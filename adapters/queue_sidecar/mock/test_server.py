@@ -233,6 +233,10 @@ class MockSidecarTest(unittest.TestCase):
         q = out["queues"][0]
         self.assertEqual((q["name"], q["unit"], q["used"], q["usable"]), ("default", "cpu", 0, True))
         self.assertEqual(q["free"], q["total"])
+        code, out = self.call("GET", "/resources/jobs?cluster=local&queue=default&phase=running")
+        self.assertEqual((code, out), (200, {"jobs": []}))
+        code, _ = self.call("GET", "/resources/jobs?phase=done")
+        self.assertEqual(code, 400)
 
     def test_job_lifecycle_log_and_metrics(self):
         job_id = self.submit(f"{PY} train.py", env={"GREETING": "hi 'there' $HOME"})

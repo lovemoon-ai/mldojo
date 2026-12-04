@@ -607,6 +607,16 @@ class MockBackend:
                             "running_jobs": running, "queued_jobs": queued, "queued_wait_sec": 0,
                             "usable": True, "utilization": None}]}
 
+    def resource_jobs(self, query):
+        """GET /resources/jobs: the one mock queue's running or queued jobs."""
+        phase = (query.get("phase") or [""])[0]
+        if phase not in ("running", "queued"):
+            raise ApiError(400, "phase must be running or queued")
+        with self.lock:
+            jobs = [j for j in self.jobs.values() if j.phase == phase]
+        return {"jobs": [{"id": j.job_id, "name": j.job_id, "user": "mock", "phase": j.phase,
+                          "started_at": j.started_at} for j in jobs]}
+
     def _get(self, job_id: str) -> MockJob:
         with self.lock:
             job = self.jobs.get(job_id)
@@ -784,6 +794,8 @@ class Handler(BaseHTTPRequestHandler):
                 out = b.health()
             elif path == "/resources" and method == "GET":
                 out = b.resources(self._credentials(body))
+            elif path == "/resources/jobs" and method == "GET":
+                out = b.resource_jobs(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
             elif path == "/jobs" and method == "POST":
                 out = b.submit(body, self._credentials(body))
             else:

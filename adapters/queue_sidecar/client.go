@@ -254,3 +254,29 @@ func (c *Client) Resources(ctx context.Context, creds string) ([]QueueResource, 
 	err := c.do(ctx, "GET", "/resources", creds, nil, &out)
 	return out.Queues, out.Warnings, err
 }
+
+// QueueJob is one job in a scheduler queue (GET /resources/jobs), anyone's.
+// QueuedSec and Rank are set for queued jobs.
+type QueueJob struct {
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	User      string `json:"user"`
+	Phase     string `json:"phase"`
+	Resource  string `json:"resource,omitempty"`
+	Priority  string `json:"priority,omitempty"`
+	CreatedAt string `json:"created_at,omitempty"`
+	StartedAt string `json:"started_at,omitempty"`
+	QueuedSec int    `json:"queued_sec,omitempty"`
+	Rank      int    `json:"rank,omitempty"`
+	URL       string `json:"url,omitempty"`
+}
+
+// ResourceJobs lists the running or queued jobs of one scheduler queue.
+func (c *Client) ResourceJobs(ctx context.Context, creds, cluster, queue, phase string) ([]QueueJob, error) {
+	var out struct {
+		Jobs []QueueJob `json:"jobs"`
+	}
+	q := url.Values{"cluster": {cluster}, "queue": {queue}, "phase": {phase}}
+	err := c.do(ctx, "GET", "/resources/jobs?"+q.Encode(), creds, nil, &out)
+	return out.Jobs, err
+}
