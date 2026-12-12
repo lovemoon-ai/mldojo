@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Check, Copy } from "lucide-react";
 import { useApi } from "@/lib/hooks";
 import { useT } from "@/lib/i18n";
 import type { QueueJob, QueueResource, QueueResources } from "@/lib/types";
@@ -11,6 +12,30 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+/** Copies `text`; falls back to execCommand where navigator.clipboard is missing (plain-http intranet). */
+function CopyButton({ text, label }: { text: string; label: string }) {
+  const [done, setDone] = React.useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    setDone(true);
+    setTimeout(() => setDone(false), 1500);
+  };
+  return (
+    <button type="button" title={label} aria-label={label} onClick={copy} className="shrink-0 rounded-sm p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground">
+      {done ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
+    </button>
+  );
+}
 
 function UsageBar({ q }: { q: QueueResource }) {
   const pct = q.total > 0 ? Math.min(100, (q.used / q.total) * 100) : 0;
@@ -71,9 +96,12 @@ function ResourceJobsDialog({ q, phase, onClose }: { q: QueueResource; phase: Ph
                 {phase === "queued" && <TableCell className="text-right tabular-nums">{j.rank ?? ""}</TableCell>}
                 <TableCell className="max-w-xs">
                   {j.url ? (
-                    <a href={j.url} target="_blank" rel="noreferrer" className="block truncate font-mono text-xs hover:underline">
-                      {j.name}
-                    </a>
+                    <div className="flex items-center gap-1">
+                      <a href={j.url} target="_blank" rel="noreferrer" className="truncate font-mono text-xs hover:underline">
+                        {j.name}
+                      </a>
+                      <CopyButton text={j.url} label={t("Copy link")} />
+                    </div>
                   ) : (
                     <div className="truncate font-mono text-xs">{j.name}</div>
                   )}

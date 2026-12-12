@@ -17,6 +17,7 @@ export const LANG_NAMES: Record<Lang, string> = { en: "English", zh: "简体中�
 const zh = {
   "Accelerator": "加速卡",
   "Cluster resources": "集群资源",
+  "Copy link": "复制链接",
   "cores": "核",
   "Free": "空闲",
   "Hide queues without permission": "隐藏无权限的队列",
