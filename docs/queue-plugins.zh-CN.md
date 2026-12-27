@@ -137,6 +137,7 @@ Web 的「队列」页会展示。每个 `QueueResource` 是 `{name, cluster, ac
 free, running_jobs, queued_jobs, queued_wait_sec, usable, utilization}`：`total/used/free` 以 `unit` 计，`free`
 是该队列还能拿到的量，`queued_wait_sec` 是排队最久的任务已等待的秒数，`usable` 表示该身份能否提交，
 `utilization` 取 0..1 或 `null`。结果宜短暂缓存（例如 20 秒）。
+想隐藏某些行，在 `config.yaml` 的 `api.hidden_queue_resources` 里按 `<插件>/<队列名>` 列出。
 
 可选：`GET /resources/jobs?cluster=&queue=&phase=running|queued` 列出该队列的任务（所有人的），返回
 `{jobs: [{id, name, user, phase, resource?, priority?, created_at?, started_at?, queued_sec?, rank?, url?}]}`；

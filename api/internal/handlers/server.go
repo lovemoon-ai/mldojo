@@ -48,6 +48,8 @@ type Server struct {
 	AI      *ai.AI
 	// MetricsPublic serves /metrics without authentication (api.metrics_public).
 	MetricsPublic bool
+	// HiddenQueueResources are "<plugin>/<queue>" rows left out of /queues/resources.
+	HiddenQueueResources []string
 
 	limiter *rateLimiter
 	gauges  gaugeCache

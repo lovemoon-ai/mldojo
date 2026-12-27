@@ -369,7 +369,7 @@ func serve() error {
 	}
 	srv := &handlers.Server{Token: token, WebDir: c.WebDir, Auth: authMgr, RT: rt, Svc: svc, Node: node, Queues: queues,
 		AI: &ai.AI{Svc: svc, Hub: node.Hub}, Origins: browserOrigins(publicURL, c.WebURL),
-		MetricsPublic: c.MetricsPublic}
+		MetricsPublic: c.MetricsPublic, HiddenQueueResources: c.HiddenQueueResources}
 
 	for _, q := range queues {
 		go q.Poll(ctx)
