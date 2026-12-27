@@ -41,6 +41,8 @@ type API struct {
 	// Or MLDOJO_QUEUE_PLUGINS="name=url,name2=url2".
 	QueuePlugins map[string]string `yaml:"queue_plugins,omitempty"`
 	QueuePollSec int               `yaml:"queue_poll_sec,omitempty"` // default 5
+	// HiddenQueueResources leaves "<plugin>/<queue>" rows out of GET /queues/resources.
+	HiddenQueueResources []string `yaml:"hidden_queue_resources,omitempty"`
 	// Deprecated spellings of queue_plugins: {aidi: <url>} and queue_poll_sec.
 	AidiSidecarURL string `yaml:"aidi_sidecar_url,omitempty"`
 	AidiPollSec    int    `yaml:"aidi_poll_sec,omitempty"`

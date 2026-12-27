@@ -10,6 +10,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -953,8 +954,12 @@ func (s *Server) queueResources(w http.ResponseWriter, r *http.Request) error {
 				out.Warnings = append(out.Warnings, name+": "+wn)
 			}
 			for _, q := range qs {
+				id := name + "/" + q.Name
+				if slices.Contains(s.HiddenQueueResources, id) {
+					continue
+				}
 				qr := queueResource{Plugin: name, QueueResource: q}
-				if id := name + "/" + q.Name; registered[id] {
+				if registered[id] {
 					qr.QueueID = id
 				}
 				out.Queues = append(out.Queues, qr)

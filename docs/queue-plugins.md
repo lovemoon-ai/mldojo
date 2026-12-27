@@ -144,6 +144,7 @@ serves it as `GET /api/v1/queues/resources` and the web Queues page shows it. Ea
 usable, utilization}`: `total/used/free` count `unit`, `free` is what the queue can still get, `queued_wait_sec`
 is how long the oldest queued job has waited, `usable` is whether this identity may submit there, and
 `utilization` is 0..1 or `null`. Cache the answer briefly (e.g. 20 s).
+To leave rows out, list them as `<plugin>/<queue>` under `api.hidden_queue_resources` in `config.yaml`.
 
 Optional: `GET /resources/jobs?cluster=&queue=&phase=running|queued` lists that queue's jobs (anyone's) as
 `{jobs: [{id, name, user, phase, resource?, priority?, created_at?, started_at?, queued_sec?, rank?, url?}]}`;
